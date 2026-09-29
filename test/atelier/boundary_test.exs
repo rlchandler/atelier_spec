@@ -39,6 +39,23 @@ defmodule Atelier.Spec.BoundaryTest do
     assert offenders == [], Enum.join(offenders, "\n")
   end
 
+  # The doc groups are the published list — `mix docs` filters by them — so a
+  # rename that left one behind would quietly unpublish a module rather than
+  # fail. The umbrella caught this by having two lists and comparing them; here
+  # there is one list, and this is the check that it still means something.
+  test "every name in the doc groups is a module this package defines" do
+    groups = Mix.Project.get!().groups_for_modules()
+
+    missing =
+      for {group, modules} <- groups,
+          module <- modules,
+          not Code.ensure_loaded?(module),
+          do: "#{inspect(module)} (in #{group})"
+
+    assert missing == [],
+           "doc groups name modules that do not exist:\n" <> Enum.join(missing, "\n")
+  end
+
   test "it never names a host application" do
     names = Enum.map([{"Ai", "Teammate"}, {"ai_", "teammate"}], fn {a, b} -> a <> b end)
 

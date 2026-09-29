@@ -29,6 +29,15 @@ defmodule Atelier.Actor do
   as a person. That is fine for looking at things and useless for approving them:
   an approval by "whoever had the token" is not an approval. `anonymous/0` can
   view, and nothing else.
+
+  ## The library itself
+
+  Some writes have no person behind them: the quarantine sweep retires a flapping
+  case because it flapped, not because anybody asked. Those go through
+  `system/0`, which holds `:view` and `:draft` and is not an identified person —
+  so an automatic act is authorized and recorded like any other, and still cannot
+  approve or publish. The alternative was a code path with no actor at all, which
+  is how an authorization check becomes optional.
   """
 
   @enforce_keys [:id]
@@ -62,6 +71,16 @@ defmodule Atelier.Actor do
   @spec anonymous() :: t()
   def anonymous, do: %__MODULE__{id: "anonymous", name: nil, permissions: [:view]}
 
+  @doc """
+  The library acting on its own behalf.
+
+  For writes with no person behind them — the quarantine sweep, a migration
+  landing a definition. Authoring permissions only: it can retire a case, and it
+  cannot approve or publish, because those need somebody to be accountable.
+  """
+  @spec system() :: t()
+  def system, do: %__MODULE__{id: "atelier", name: "Atelier", permissions: [:view, :draft]}
+
   @doc "Whether this actor holds a permission."
   @spec can?(t() | nil, permission()) :: boolean()
   def can?(%__MODULE__{permissions: permissions}, permission), do: permission in permissions
@@ -70,6 +89,7 @@ defmodule Atelier.Actor do
   @doc "Whether this actor is an identified person rather than an anonymous request."
   @spec identified?(t() | nil) :: boolean()
   def identified?(%__MODULE__{id: "anonymous"}), do: false
+  def identified?(%__MODULE__{id: "atelier"}), do: false
   def identified?(%__MODULE__{id: id}), do: is_binary(id) and id != ""
   def identified?(_actor), do: false
 end

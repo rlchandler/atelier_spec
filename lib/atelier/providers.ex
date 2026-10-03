@@ -42,9 +42,20 @@ defmodule Atelier.Providers do
   the reason not to bake the value in.
   """
 
-  @doc "Every configured provider, by name."
+  @doc """
+  Every configured provider, by name.
+
+  Read from `config :atelier_runner` first and `config :atelier` second — a
+  runner in a sandbox ships without the `:atelier` application, and configures
+  the one it has.
+  """
   @spec all() :: keyword()
-  def all, do: Application.get_env(:atelier, :providers, [])
+  def all do
+    case Application.fetch_env(:atelier_runner, :providers) do
+      {:ok, providers} -> providers
+      :error -> Application.get_env(:atelier, :providers, [])
+    end
+  end
 
   @doc """
   One provider's settings, or `nil`.

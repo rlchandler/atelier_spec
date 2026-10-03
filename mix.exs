@@ -45,7 +45,17 @@ defmodule AtelierSpec.MixProject do
   end
 
   defp aliases do
-    [precommit: ["compile --warnings-as-errors", "deps.unlock --unused", "format", "test"]]
+    # `format --check-formatted`, not `format`: a check that silently
+    [
+      # rewrites your files and then passes is not a check, and this alias is
+      # what CI runs.
+      precommit: [
+        "compile --warnings-as-errors",
+        "deps.unlock --unused",
+        "format --check-formatted",
+        "test"
+      ]
+    ]
   end
 
   defp package do

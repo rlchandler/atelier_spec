@@ -2,8 +2,8 @@ defmodule Atelier.Ports do
   @moduledoc """
   Every behaviour a host or an adapter implements, as data.
 
-  Four packages now, and a fifth the day somebody writes an adapter for another
-  framework. What holds them together is this list: a port is a contract one
+  Several packages now, and another the day somebody writes an adapter for
+  another framework. What holds them together is this list: a port is a contract one
   package declares and another package satisfies, and the set of them *is* the
   extension story. It was a paragraph in `Atelier.API` that had drifted to
   saying "six behaviours" above a list of eight — a list nothing checked.
@@ -35,7 +35,7 @@ defmodule Atelier.Ports do
   @type t :: %{
           module: module(),
           implementor: implementor(),
-          package: :atelier_spec | :atelier,
+          package: :atelier_spec | :atelier_runner | :atelier,
           required: boolean(),
           summary: String.t()
         }
@@ -53,21 +53,21 @@ defmodule Atelier.Ports do
     %{
       module: Atelier.Runtime,
       implementor: :adapter,
-      package: :atelier,
+      package: :atelier_runner,
       required: true,
       summary: "Builds and runs an agent on one framework. Without one nothing runs."
     },
     %{
       module: Atelier.Tools.Registry,
       implementor: :host,
-      package: :atelier,
+      package: :atelier_runner,
       required: false,
       summary: "Where tools come from, when they are not a list of modules in config."
     },
     %{
       module: Atelier.Middleware.Registry,
       implementor: :host,
-      package: :atelier,
+      package: :atelier_runner,
       required: false,
       summary: "Where middleware comes from, when it is not a list in config."
     },
@@ -90,30 +90,46 @@ defmodule Atelier.Ports do
     %{
       module: Atelier.Engine.Host,
       implementor: :host,
-      package: :atelier,
+      package: :atelier_runner,
       required: false,
       summary: "What a host adds inside a node: context, agent options, verification."
     },
     %{
       module: Atelier.Engine.Driver,
       implementor: :host,
-      package: :atelier,
+      package: :atelier_runner,
       required: false,
       summary: "The loop between nodes, with the decisions left to the host."
     },
     %{
       module: Atelier.Correlation.Links,
       implementor: :host,
-      package: :atelier,
+      package: :atelier_runner,
       required: false,
       summary: "Where a correlation value leads, so a trace links back to the host."
     },
     %{
       module: Atelier.Files,
       implementor: :host,
-      package: :atelier,
+      package: :atelier_runner,
       required: false,
       summary: "Which tools write files, and where those may be read back."
+    },
+    %{
+      module: Atelier.Store,
+      implementor: :host,
+      package: :atelier_runner,
+      required: false,
+      summary:
+        "Where the database is: the host's own (the default), or the runner API " <>
+          "of an Atelier elsewhere, for a runner in a sandbox."
+    },
+    %{
+      module: Atelier.Blobs,
+      implementor: :host,
+      package: :atelier,
+      required: false,
+      summary: "Where the bytes of files a runner uploads are kept, when not in the database."
     },
     %{
       module: Atelier.Assistant.Surface,

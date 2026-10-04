@@ -101,7 +101,8 @@ defmodule AtelierSpec.MixProject do
          Atelier.Definition,
          Atelier.Definition.ContextVariable,
          Atelier.Actor,
-         Atelier.Providers
+         Atelier.Providers,
+         Atelier.Stream.Event
        ]},
       {"Introspection", [Atelier.Ports]}
     ]

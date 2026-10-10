@@ -132,6 +132,15 @@ defmodule Atelier.Ports do
       summary: "Where the bytes of files a runner uploads are kept, when not in the database."
     },
     %{
+      module: Atelier.RunnerKeys.Verifier,
+      implementor: :host,
+      package: :atelier,
+      required: false,
+      summary:
+        "Runner credentials the host issues itself, such as a token that expires " <>
+          "with one sandboxed run."
+    },
+    %{
       module: Atelier.Assistant.Surface,
       implementor: :host,
       package: :atelier,

@@ -119,7 +119,7 @@ README for the full workflow and the rules the code is built under.
 
 ## License
 
-Licensed under the [Apache License, Version 2.0](LICENSE).
+Licensed under the [Apache License, Version 2.0](https://github.com/rlchandler/atelier_spec/blob/main/LICENSE).
 
 Unless you explicitly state otherwise, any contribution you intentionally submit
 for inclusion in this work is licensed as above, without any additional terms or
